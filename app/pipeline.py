@@ -1,6 +1,13 @@
 import logging
 from email.utils import parseaddr
 
+from pydantic_ai.exceptions import (
+    ModelConnectionError,
+    ModelRateLimitError,
+    ModelServerError,
+    ModelUnavailableError,
+)
+
 from app import db
 from app.ai.decide import decide
 from app.gmail import (
@@ -16,6 +23,12 @@ from app.guards import skip_reason
 
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
+TRANSIENT_ERRORS = (
+    ModelConnectionError,
+    ModelRateLimitError,
+    ModelServerError,
+    ModelUnavailableError,
+)
 
 
 def handle_message(gmail: Gmail, message_id: str) -> None:
@@ -30,7 +43,7 @@ def handle_message(gmail: Gmail, message_id: str) -> None:
         logger.info("%s %s %s", message_id, status, result)
     except Exception as error:
         db.fail_event(event["id"], str(error))
-        if event["attempts"] >= MAX_ATTEMPTS:
+        if event["attempts"] >= MAX_ATTEMPTS and not isinstance(error, TRANSIENT_ERRORS):
             gmail.add_label(message_id, PROCESSED_LABEL)
         raise
 
