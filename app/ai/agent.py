@@ -1,7 +1,7 @@
 import logging
 import re
 
-from pydantic_ai import Agent, ModelRetry, RunContext
+from pydantic_ai import Agent, ModelRetry, ModelSettings, RunContext
 from pydantic_ai.capabilities import RetryOnModelErrors
 
 from app import db
@@ -37,6 +37,7 @@ support_agent = Agent(
     settings.agent_model,
     output_type=AgentReply,
     instructions=INSTRUCTIONS,
+    model_settings=ModelSettings(temperature=0.0),
     capabilities=[RetryOnModelErrors(max_attempts=4, initial_delay=5.0, max_delay=65.0)],
 )
 

@@ -1,0 +1,14 @@
+.venv/
+.git/
+.gitignore
+.cursor/
+.vscode/
+.env
+.env.example
+credentials.json
+__pycache__/
+*.py[cod]
+evals/
+playground/
+supabase/
+dashboard/

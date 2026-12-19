@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 from dataclasses import dataclass
 
@@ -45,5 +46,8 @@ dataset = Dataset(
 )
 
 if __name__ == "__main__":
-    report = dataset.evaluate_sync(run_pipeline, max_concurrency=1)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repeat", type=int, default=3)
+    args = parser.parse_args()
+    report = dataset.evaluate_sync(run_pipeline, max_concurrency=1, repeat=args.repeat)
     report.print(include_input=False, include_output=True, include_durations=False)

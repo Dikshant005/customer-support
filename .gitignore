@@ -2,3 +2,5 @@
 credentials.json
 node_modules/
 dashboard/dist/s
+__pycache__/
+*.py[cod]

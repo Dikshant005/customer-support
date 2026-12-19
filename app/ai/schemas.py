@@ -6,12 +6,14 @@ Section = Literal["paddle-boards", "shelving", "returns-and-warranty", "shipping
 
 
 class Classification(BaseModel):
-    section: Section
-    language: str = Field(description="Language of the latest customer message, e.g. English")
-    needs_human: bool = Field(description="True when an always-escalate rule applies")
     reason: str = Field(description="One sentence explaining the classification")
+    section: Section
+    language: str = Field(
+        description="Language of the email subject and body text, ignoring the sender's name, e.g. English"
+    )
+    needs_human: bool = Field(description="True when an always-escalate rule applies")
     acknowledgement: str = Field(
-        description="Short note to the customer, in their language, that a colleague replies"
+        description="Short note to the customer, in the detected language, that a colleague replies"
     )
 
 
@@ -30,8 +32,6 @@ class Issue(BaseModel):
 
 
 class AgentReply(BaseModel):
-    action: Literal["reply", "escalate"]
-    reply: str = Field(description="The email to the customer, plain text")
     reasoning: str = Field(description="Which knowledge base entries you used, and why")
     enough_information: bool = Field(description="True when the knowledge base answers the question")
     promises_an_action: bool = Field(
@@ -40,6 +40,8 @@ class AgentReply(BaseModel):
     issue: Issue | None = Field(
         default=None, description="Fill in when the customer reports a problem with a product"
     )
+    action: Literal["reply", "escalate"]
+    reply: str = Field(description="The email to the customer, plain text")
 
 
 class Decision(BaseModel):

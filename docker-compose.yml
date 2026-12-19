@@ -1,0 +1,27 @@
+services:
+  web:
+    build: .
+    image: ai-customer-support:latest
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  poller:
+    image: ai-customer-support:latest
+    build: .
+    command: ["python", "-m", "app.poller"]
+    env_file:
+      - .env
+    restart: unless-stopped
+    # Keep strictly at 1 replica to avoid Gmail race conditions on ai-processed.
+    depends_on:
+      web:
+        condition: service_healthy

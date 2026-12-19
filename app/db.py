@@ -95,3 +95,11 @@ def get_section(section: str) -> list[dict]:
             "select title, content from knowledge_base where section = %s order by id",
             (section,),
         ).fetchall()
+
+
+def get_sections(sections: tuple[str, ...]) -> list[dict]:
+    with connect() as conn:
+        return conn.execute(
+            "select section, title, content from knowledge_base where section = any(%s) order by section, id",
+            (list(sections),),
+        ).fetchall()
