@@ -11,4 +11,5 @@ __pycache__/
 evals/
 playground/
 supabase/
-dashboard/
+dashboard/node_modules/
+dashboard/dist/
